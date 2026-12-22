@@ -8,6 +8,9 @@ const redirect = vi.hoisted(() =>
 )
 vi.mock('next/navigation', () => ({ redirect }))
 
+const requestHeaders = vi.hoisted(() => ({ value: new Headers() }))
+vi.mock('next/headers', () => ({ headers: async () => requestHeaders.value }))
+
 function form(fields: Record<string, string>): FormData {
   const data = new FormData()
   for (const [key, value] of Object.entries(fields)) data.set(key, value)
@@ -61,4 +64,37 @@ describe('loginAction', () => {
       expect(url.searchParams.has('returnTo')).toBe(false)
     }
   )
+})
+
+describe('loginAction rate limiting', () => {
+  beforeEach(() => {
+    redirect.mockClear()
+    requestHeaders.value = new Headers({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' })
+  })
+
+  async function attempt(email: string): Promise<string | null> {
+    redirect.mockClear()
+    await expect(loginAction(form({ email, password: 'longenough' }))).rejects.toThrow()
+    return new URL(redirect.mock.calls[0][0], 'http://localhost').searchParams.get('error')
+  }
+
+  it('blocks an account after 5 attempts, however the email is written', async () => {
+    for (let i = 0; i < 5; i++) expect(await attempt('Target@Example.com')).toBe('not_configured')
+    expect(await attempt(' target@example.com')).toBe('too_many_attempts')
+  })
+
+  it('blocks a client that sprays many accounts', async () => {
+    requestHeaders.value = new Headers({ 'x-forwarded-for': '198.51.100.9' })
+    for (let i = 0; i < 30; i++)
+      expect(await attempt(`user${i}@spray.example`)).toBe('not_configured')
+    expect(await attempt('another@spray.example')).toBe('too_many_attempts')
+  })
+
+  it('does not count invalid submissions', async () => {
+    for (let i = 0; i < 10; i++) {
+      redirect.mockClear()
+      await expect(loginAction(form({ email: 'nope', password: 'x' }))).rejects.toThrow()
+    }
+    expect(await attempt('fresh@example.com')).toBe('not_configured')
+  })
 })

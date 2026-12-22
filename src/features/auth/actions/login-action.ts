@@ -1,11 +1,16 @@
 'use server'
 
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { type LoginErrorCode, safeReturnTo } from '../model/login-errors'
+import { allowLoginAttempt } from '../model/login-rate-limit'
 
 const LoginSchema = z.object({
-  email: z.email({ error: 'invalid_email' satisfies LoginErrorCode }),
+  email: z
+    .string()
+    .trim()
+    .pipe(z.email({ error: 'invalid_email' satisfies LoginErrorCode })),
   password: z.string({ error: 'invalid_input' satisfies LoginErrorCode }).min(8, {
     error: 'password_too_short' satisfies LoginErrorCode,
   }),
@@ -54,7 +59,12 @@ export async function loginAction(formData: FormData): Promise<void> {
     redirectWithError(code, returnTo)
   }
 
-  const { email: _email, password: _password } = result.data
+  const { email, password: _password } = result.data
+
+  // Count only well-formed attempts, before any call to the identity provider.
+  if (!(await allowLoginAttempt(email, await headers()))) {
+    redirectWithError('too_many_attempts', returnTo)
+  }
 
   // TODO: Replace with real authentication (see notes above), then
   // redirect(returnTo ?? '/') on success.
