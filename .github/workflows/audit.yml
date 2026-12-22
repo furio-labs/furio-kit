@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
   schedule:
-    - cron: '0 8 * * 1'  # every Monday at 08:00 UTC
+    - cron: '0 8 * * *'  # daily at 08:00 UTC
 
 jobs:
   audit:
@@ -25,5 +25,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # PRs and pushes fail on high/critical only, so an unfixable moderate
+      # advisory deep in the tree can't block every PR. The daily run fails on
+      # moderate too: Next.js ships monthly security releases, most of them
+      # moderate, and a weekly high-only gate let them sit unpatched for weeks.
       - name: Run audit
-        run: pnpm audit --audit-level=high
+        run: pnpm audit --audit-level=${{ github.event_name == 'schedule' && 'moderate' || 'high' }}

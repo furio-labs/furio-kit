@@ -332,7 +332,7 @@ useEffect(() => { setMounted(true) }, [])
 | Workflow | Purpose |
 |---|---|
 | `ci.yml` | Typecheck, lint, test, production build, per-route first-load JS budget (`scripts/bundle-budget.json`, Node 24 leg) |
-| `audit.yml` | Weekly vulnerability scan (`pnpm audit --audit-level=high`) |
+| `audit.yml` | Vulnerability scan: `--audit-level=high` on PRs/pushes, `moderate` on the daily schedule |
 | `codeql.yml` | CodeQL security analysis |
 | `architecture-guard.yml` | Import-graph rules via dependency-cruiser (`pnpm check:arch`): FSD layer direction, cross-slice and deep imports, `@org/ui-kit` / `#ui-kit` boundaries, server-only auth, cycles; plus barrel exports (`scripts/check-barrels.mjs`) |
 | `dependabot-auto.yml` | Labels major Dependabot bumps `needs-review`; merges nothing (patch/minor PRs are merged by hand) |

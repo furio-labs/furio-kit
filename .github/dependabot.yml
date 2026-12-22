@@ -10,6 +10,17 @@ updates:
     # any entry younger than a day. Cooldown does not delay security updates.
     cooldown:
       default-days: 1
+    # One PR for all patch/minor version bumps and one for security fixes,
+    # instead of ten that sit unmerged. Majors stay one PR each (labelled
+    # needs-review by dependabot-auto.yml). A group can serve only version or
+    # security updates, hence two groups.
+    groups:
+      npm-minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        update-types: [minor, patch]
 
   # Keeps GitHub Actions current so action runtimes (e.g. node20 -> node24)
   # don't silently drift into deprecation. One isolated PR per action.
