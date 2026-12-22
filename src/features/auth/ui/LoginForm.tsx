@@ -28,7 +28,10 @@ export async function LoginForm({ searchParams }: LoginFormProps) {
       <h1 className="text-2xl font-bold text-foreground">Sign in</h1>
 
       {error && (
-        <p role="alert" className="rounded-control border border-danger px-3 py-2 text-sm text-danger">
+        <p
+          role="alert"
+          className="rounded-control border border-danger px-3 py-2 text-sm text-danger"
+        >
           {error}
         </p>
       )}

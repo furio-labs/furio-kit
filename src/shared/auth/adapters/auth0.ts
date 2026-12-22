@@ -16,8 +16,8 @@
  */
 import type { NextRequest } from 'next/server'
 import type { AuthAdapter } from '../auth-adapter'
-import { SessionSchema } from '../types'
 import type { Session } from '../types'
+import { SessionSchema } from '../types'
 
 // --- Stub types (replace with real @auth0/nextjs-auth0 imports) ---
 interface Auth0Session {

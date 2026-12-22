@@ -8,10 +8,15 @@ interface LogContext {
 
 function log(level: LogLevel, message: string, context: LogContext = {}): void {
   if (process.env.NODE_ENV === 'development') {
-    console[level](`[${level.toUpperCase()}] ${message}`, Object.keys(context).length ? context : '')
+    console[level](
+      `[${level.toUpperCase()}] ${message}`,
+      Object.keys(context).length ? context : ''
+    )
     return
   }
-  console[level](JSON.stringify({ ...context, level, message, timestamp: new Date().toISOString() }))
+  console[level](
+    JSON.stringify({ ...context, level, message, timestamp: new Date().toISOString() })
+  )
 }
 
 export const logger = {

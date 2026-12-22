@@ -8,10 +8,7 @@ export function Header() {
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-        <Link
-          href="/"
-          className="text-lg font-bold tracking-tight text-foreground"
-        >
+        <Link href="/" className="text-lg font-bold tracking-tight text-foreground">
           {appName}
         </Link>
         <nav className="flex gap-6 text-sm text-muted-foreground">

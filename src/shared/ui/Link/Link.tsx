@@ -40,10 +40,6 @@ function isConstrainedOnServer() {
  * Otherwise the caller's `prefetch` passes through unchanged.
  */
 export function Link({ prefetch, ...rest }: LinkProps) {
-  const constrained = useSyncExternalStore(
-    subscribe,
-    isConstrained,
-    isConstrainedOnServer
-  )
+  const constrained = useSyncExternalStore(subscribe, isConstrained, isConstrainedOnServer)
   return <NextLink prefetch={constrained ? false : prefetch} {...rest} />
 }

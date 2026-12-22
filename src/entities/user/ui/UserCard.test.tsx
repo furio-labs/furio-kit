@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { UserCard } from './UserCard'
 import type { User } from '../model/types'
+import { UserCard } from './UserCard'
 
 const mockUser: User = {
   id: '1',

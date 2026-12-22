@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/(.*)', headers: securityHeaders }]
   },
-  allowedDevOrigins: ["localhost:3000", "http://localhost:3000"],
+  allowedDevOrigins: ['localhost:3000', 'http://localhost:3000'],
 }
 
 export default nextConfig

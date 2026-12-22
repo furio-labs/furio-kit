@@ -114,7 +114,9 @@ export default function (plop) {
           if (!/^[a-z][a-z0-9-]*(\/[a-z][a-z0-9-]*)*$/.test(v)) {
             return 'Use kebab-case segments separated by "/" (e.g. reports/monthly)'
           }
-          const taken = Object.values(ROUTE_GROUPS).find((dir) => existsSync(`${dir}/${v}/page.tsx`))
+          const taken = Object.values(ROUTE_GROUPS).find((dir) =>
+            existsSync(`${dir}/${v}/page.tsx`)
+          )
           return taken ? `/${v} already exists in ${taken}/` : true
         },
       },

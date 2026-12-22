@@ -10,8 +10,8 @@
 //
 // Adding a rule: see docs/wiki/09-extending.md.
 
-const fs = require('node:fs');
-const path = require('node:path');
+const fs = require('node:fs')
+const path = require('node:path')
 
 /**
  * dependency-cruiser needs a TypeScript-capable parser. Its `tsc` parser only
@@ -29,33 +29,32 @@ function swcParser() {
       `check:arch: dependency-cruiser cannot parse TypeScript: ${why}. ` +
         'Without @swc/core@^1 every .ts/.tsx file would be skipped silently. ' +
         'Add "@swc/core": "^1" to devDependencies.'
-    );
-  };
-  let dir;
+    )
+  }
+  let dir
   try {
-    dir = path.dirname(require.resolve('@swc/core'));
+    dir = path.dirname(require.resolve('@swc/core'))
   } catch {
-    fail('@swc/core is not installed');
+    fail('@swc/core is not installed')
   }
   // Walk up from the entry point to the package root; don't rely on the
   // package exporting ./package.json.
   for (; dir !== path.dirname(dir); dir = path.dirname(dir)) {
-    const manifest = path.join(dir, 'package.json');
-    if (!fs.existsSync(manifest)) continue;
-    const { name, version } = JSON.parse(fs.readFileSync(manifest, 'utf8'));
-    if (name !== '@swc/core') continue;
-    if (version.split('.')[0] !== '1')
-      fail(`@swc/core ${version} is installed`);
-    return 'swc';
+    const manifest = path.join(dir, 'package.json')
+    if (!fs.existsSync(manifest)) continue
+    const { name, version } = JSON.parse(fs.readFileSync(manifest, 'utf8'))
+    if (name !== '@swc/core') continue
+    if (version.split('.')[0] !== '1') fail(`@swc/core ${version} is installed`)
+    return 'swc'
   }
-  fail('@swc/core has no package.json');
+  fail('@swc/core has no package.json')
 }
 
 /** Sliced FSD layers: each direct subdirectory is a slice with a public index.ts. */
-const SLICED = '(entities|features|widgets|views)';
+const SLICED = '(entities|features|widgets|views)'
 
 /** Everything that is never part of the runtime graph. */
-const NOT_RUNTIME = ['\\.test\\.tsx?$', '\\.d\\.ts$'];
+const NOT_RUNTIME = ['\\.test\\.tsx?$', '\\.d\\.ts$']
 
 /** @param {string} layer @param {string[]} higher @returns {import('dependency-cruiser').IForbiddenRuleType} */
 const layerRule = (layer, higher) => ({
@@ -73,7 +72,7 @@ const layerRule = (layer, higher) => ({
       '^(proxy|instrumentation)\\.ts$',
     ],
   },
-});
+})
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -155,8 +154,7 @@ module.exports = {
     {
       name: 'no-circular',
       severity: 'error',
-      comment:
-        'Circular imports break module initialisation order and RSC boundaries.',
+      comment: 'Circular imports break module initialisation order and RSC boundaries.',
       from: {},
       to: { circular: true },
     },
@@ -179,8 +177,7 @@ module.exports = {
     {
       name: 'no-orphans',
       severity: 'warn',
-      comment:
-        'Module not imported by anything. Remove it, or ignore this if it is intentional.',
+      comment: 'Module not imported by anything. Remove it, or ignore this if it is intentional.',
       from: {
         orphan: true,
         pathNot: [
@@ -205,16 +202,7 @@ module.exports = {
     enhancedResolveOptions: {
       exportsFields: ['exports'],
       conditionNames: ['import', 'require', 'node', 'default', 'types'],
-      extensions: [
-        '.ts',
-        '.tsx',
-        '.js',
-        '.jsx',
-        '.mjs',
-        '.cjs',
-        '.json',
-        '.d.ts',
-      ],
+      extensions: ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.json', '.d.ts'],
       mainFields: ['module', 'main', 'types', 'typings'],
     },
     skipAnalysisNotInRules: true,
@@ -222,4 +210,4 @@ module.exports = {
       text: { highlightFocused: true },
     },
   },
-};
+}

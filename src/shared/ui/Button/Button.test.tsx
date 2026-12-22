@@ -6,10 +6,7 @@ import { Button } from './Button'
 describe('Button adapter', () => {
   it('renders a non-submitting button by default', () => {
     render(<Button>Save</Button>)
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute(
-      'type',
-      'button'
-    )
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveAttribute('type', 'button')
   })
 
   it('maps type, disabled and className to the kit button', () => {
