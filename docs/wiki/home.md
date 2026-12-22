@@ -48,7 +48,7 @@ furio-kit is an enterprise React boilerplate by FurioLabs. It gives teams a prod
 | How do I write tests for Server Components or adapters? | [Testing](./07-testing.md) |
 | How does the CI pipeline work? What does the architecture guard check? | [CI & Automation](./08-ci-automation.md) |
 | How do I add a Plop generator or new GitHub Actions workflow? | [Extending the Template](./09-extending.md) |
-| Why is every page ~132 KB and how do I keep my routes small? | [Performance](./10-performance.md) |
+| Why is every page ~134 KB and how do I keep my routes small? | [Performance](./10-performance.md) |
 | What are the full technical rules for AI assistants (Claude Code)? | [`CLAUDE.md`](../../CLAUDE.md) |
 | How do all AI assistants behave in this repo? | [`AGENTS.md`](../../AGENTS.md) |
 | How do I contribute a PR, use worktrees, or run the generators? | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |

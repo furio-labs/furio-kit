@@ -267,7 +267,7 @@ Start in `(app)`. Move a route to `(interactive)` only when it needs the provide
 **Provider scoping** — `StoreProvider` and `QueryProvider` are mounted in `app/(app)/(interactive)/layout.tsx`, not in the root layout or the `(app)` shell. This means:
 - Read-only routes do not ship the Zustand and TanStack Query code (~9 KB gzip measured).
 - `useUIStore` and `usePermission` throw outside `(interactive)`, because there is no `StoreProvider` above them.
-- No layout removes the Next.js framework floor (~133 KB gzip per page). Route groups control only what sits above it.
+- No layout removes the Next.js framework floor (~134 KB gzip per page). Route groups control only what sits above it.
 
 **Separate layouts without URL segments** — `(app)`, `(interactive)` and `(auth)` do not appear in the URL. `app/(app)/settings/page.tsx` resolves to `/settings`, `app/(app)/(interactive)/orders/page.tsx` to `/orders`, and `app/(auth)/login/page.tsx` to `/login`.
 
