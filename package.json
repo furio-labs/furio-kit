@@ -10,6 +10,7 @@
     "format": "biome format . --write",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "generate": "plop",
     "prepare": "git config core.hooksPath .githooks || true",
     "check:arch": "depcruise src app proxy.ts instrumentation.ts --config .dependency-cruiser.cjs",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.1",
     "@swc/core": "^1.16.32",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
