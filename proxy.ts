@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
 import { getAuthAdapter } from '@/shared/auth/server'
 
 const PUBLIC_PATHS = ['/login', '/api/auth', '/403']

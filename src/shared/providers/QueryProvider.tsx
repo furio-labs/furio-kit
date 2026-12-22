@@ -1,7 +1,7 @@
 'use client'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useRef, type ReactNode } from 'react'
+import { type ReactNode, useRef } from 'react'
 
 export function QueryProvider({ children }: { children: ReactNode }) {
   // useRef prevents a new QueryClient from being created on every render
@@ -11,7 +11,5 @@ export function QueryProvider({ children }: { children: ReactNode }) {
     clientRef.current = new QueryClient()
   }
 
-  return (
-    <QueryClientProvider client={clientRef.current}>{children}</QueryClientProvider>
-  )
+  return <QueryClientProvider client={clientRef.current}>{children}</QueryClientProvider>
 }

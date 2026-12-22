@@ -306,7 +306,7 @@ After changing `biome.json`, run `pnpm lint` to verify no existing code is newly
 Not every major version is worth chasing immediately. Examples of when to hold:
 
 - **TypeScript 7.0** — the native compiler ships no JavaScript compiler API or `tsserver.js`, so any tool that loads them breaks. furio-kit held at 6.x until Next.js 16.4.3 could build with TypeScript 7 without an experimental flag. Check that Next.js and your editor tooling support the new major before upgrading.
-- **Vitest 5.0** — it changed `Assertion<T>` to `Assertion<R, T>`, so `@testing-library/jest-dom` 7 matchers silently dropped out of the types. furio-kit bridges the gap with `vitest-matchers.d.ts` (see [07-testing.md](./07-testing.md)). Check that libraries augmenting a test runner's types support the new major before upgrading it.
+- **Vitest 5.0** — it changed `Assertion<T>` to `Assertion<R, T>`, so `@testing-library/jest-dom` 7 matchers silently dropped out of the types. furio-kit bridged the gap with a root `vitest-matchers.d.ts` shim until jest-dom 8 shipped Vitest 5 types. Check that libraries augmenting a test runner's types support the new major before upgrading it.
 
 A dependency is a candidate to hold when: it requires changes to more than a handful of files, its ecosystem peers haven't released compatible versions yet, or it changes behavior in security-sensitive areas (auth libraries, HTTP clients, cookie handling).
 

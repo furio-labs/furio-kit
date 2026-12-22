@@ -1,6 +1,6 @@
 # 10 — Performance on Slow Links
 
-**TL;DR** — Every page costs about 133 KB of gzipped JavaScript before your code adds
+**TL;DR** — Every page costs about 134 KB of gzipped JavaScript before your code adds
 anything. That is the Next.js App Router floor, and furio-kit accepts it
 ([ADR-009](../adr/009-framework-and-js-floor.md)). Your job is to keep everything above the
 floor small:
@@ -15,24 +15,24 @@ floor small:
 
 ## 1. The floor
 
-Measured on a production build (gzip, modern browsers, excluding the 38 KB `noModule`
+Measured on a Next.js 16.5 production build (gzip, modern browsers, excluding the 38 KB `noModule`
 polyfill chunk that modern browsers never download):
 
 | Route | What it renders | Client JS (gzip) |
 |---|---|---|
-| `/login` | One small client form (~1 KB of its own code) | 133 KB |
-| `/403` | Static page, zero client components | 135 KB |
+| `/login` | One small client form (~1 KB of its own code) | 137 KB |
+| `/403` | Static page, zero client components | 137 KB |
 | `/` (before providers were scoped) | Server-rendered list, no interactivity | 144 KB |
 
-- The framework floor is about **133 KB per page**. Server Components keep your code off
+- The framework floor is about **134 KB per page**. Server Components keep your code off
   the client, but they do not lower the floor. The App Router has no zero-JS page mode.
 - The extra ~9 KB on `/` was TanStack Query + Zustand providers wrapping a page that used
   neither. Scoping the providers to `(interactive)` removes it.
 
-What 133 KB costs on a first visit (transfer time only; round trips and the TLS handshake
+What 134 KB costs on a first visit (transfer time only; round trips and the TLS handshake
 add more on high-latency links):
 
-| Link speed | Time to download 133 KB |
+| Link speed | Time to download 134 KB |
 |---|---|
 | 400 kbps (congested 3G, rural) | ~2.7 s |
 | 1 Mbps | ~1.1 s |

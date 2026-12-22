@@ -16,8 +16,8 @@
  */
 import type { NextRequest } from 'next/server'
 import type { AuthAdapter } from '../auth-adapter'
-import { SessionSchema } from '../types'
 import type { Session } from '../types'
+import { SessionSchema } from '../types'
 
 const SESSION_COOKIE = 'ping_session'
 

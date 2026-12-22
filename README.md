@@ -1,6 +1,6 @@
 # furio-kit
 
-Enterprise React boilerplate by [FurioLabs](https://furiolabs.com). Built on Next.js 16 App Router with React Server Components, Feature-Sliced Design, and a pluggable UI kit behind one `#ui-kit` alias. It targets low-bandwidth users: read-only pages ship only the Next.js framework floor (~132 KB gzip), and CI enforces a per-route JavaScript budget.
+Enterprise React boilerplate by [FurioLabs](https://furiolabs.com). Built on Next.js 16 App Router with React Server Components, Feature-Sliced Design, and a pluggable UI kit behind one `#ui-kit` alias. It targets low-bandwidth users: read-only pages ship only the Next.js framework floor (~134 KB gzip), and CI enforces a per-route JavaScript budget.
 
 **Author:** [Sandro A. Gomez Araya](https://github.com/sandrogomez)
 
@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Requirements
 
-- Node.js 22+ (24 LTS recommended — see `.nvmrc`)
+- Node.js 22.22.2+, 24.15.0+ or 26+ (24 LTS recommended — see `.nvmrc`)
 - pnpm 12+
 
 ## Starter content (delete when you begin)

@@ -4,7 +4,8 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: process.env.NEXT_PUBLIC_APP_NAME ?? 'My App',
-  description: process.env.NEXT_PUBLIC_APP_DESCRIPTION ?? 'Enterprise React boilerplate by FurioLabs',
+  description:
+    process.env.NEXT_PUBLIC_APP_DESCRIPTION ?? 'Enterprise React boilerplate by FurioLabs',
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {

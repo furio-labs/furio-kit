@@ -1,7 +1,7 @@
 'use client'
 import { useUIStore } from '@/shared/providers'
-import { hasPermission } from './permissions'
 import type { Permission } from './permissions'
+import { hasPermission } from './permissions'
 
 // UI-only guard for hiding/disabling elements based on role.
 // Real enforcement always happens server-side via requirePermission()
