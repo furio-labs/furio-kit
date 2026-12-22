@@ -1,7 +1,8 @@
 # ADR-005: Design System Adapter — Fail-Loud Stubs and CI Verification
 
 **Date:** 2026-05-22
-**Status:** Proposed
+**Status:** Superseded
+**Amended (2026-12-21):** Replaced by the `#ui-kit` import alias (PR #90): a kit missing an export fails `tsc` and `next build`, so no runtime stub or env flag is needed.
 **Priority:** Medium
 **Deciders:** FurioLabs engineering team
 

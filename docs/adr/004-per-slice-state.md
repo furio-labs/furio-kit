@@ -1,7 +1,8 @@
 # ADR-004: Per-Slice Zustand State Pattern
 
 **Date:** 2026-05-22
-**Status:** Proposed
+**Status:** Accepted
+**Amended (2026-12-21):** The shared-vs-slice rule is documented in `CLAUDE.md`. The example slice store and its plop template are not built yet.
 **Priority:** Medium
 **Deciders:** FurioLabs engineering team
 

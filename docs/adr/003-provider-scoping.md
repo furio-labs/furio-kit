@@ -1,7 +1,8 @@
 # ADR-003: Provider Scoping — Move Providers Out of Root Layout
 
 **Date:** 2026-05-22
-**Status:** Proposed
+**Status:** Done
+**Amended (2026-12-21):** Superseded in structure by [ADR-009](009-framework-and-js-floor.md): providers mount only in `app/(app)/(interactive)/layout.tsx`; there are no `(public)` or `(admin)` groups.
 **Priority:** High
 **Deciders:** FurioLabs engineering team
 **Refined by:** [ADR-009](009-framework-and-js-floor.md) — providers now mount in `app/(app)/(interactive)/layout.tsx`; `app/(app)/layout.tsx` is provider-free.
