@@ -207,9 +207,9 @@ Add `'use client'` to an adapter only when it uses hooks, refs or browser APIs i
 
 ## Auth Adapters
 
-The `AUTH_PROVIDER` env var (`mock` | `auth0` | `ping`) selects the adapter in `src/shared/auth/server.ts`. To switch providers, install the provider's SDK, then set `AUTH_PROVIDER` and its env vars.
+The `AUTH_PROVIDER` env var (`mock` | `oidc` | `auth0` | `ping`) selects the adapter in `src/shared/auth/server.ts`. `oidc`, `auth0` and `ping` share the OpenID Connect adapter in `src/shared/auth/oidc/`; switching between them is configuration (`OIDC_*`, `AUTH_SECRET`, `APP_BASE_URL`), not code.
 
-See the adapter files for required env vars and install instructions.
+See [docs/wiki/05-auth.md](docs/wiki/05-auth.md) for the flow and the required env vars.
 
 ---
 

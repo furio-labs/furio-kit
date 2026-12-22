@@ -33,7 +33,7 @@ Cross-slice imports at the same layer are **forbidden**.
 - **Server Components by default.** Only add `"use client"` when the component itself uses hooks, refs or browser APIs. Next ships every `"use client"` module a page imports (even through the `@/shared/ui` barrel), so a needless directive costs every page.
 - **Adapter pattern.** Import UI from `@/shared/ui`. Only `src/shared/ui/**` may import `#ui-kit`, `src/shared/ui/kit/**` or `@org/ui-kit`. A kit satisfies `src/shared/ui/kit/CONTRACT.md` and uses semantic token classes (`bg-primary`), never palette classes.
 - **Links.** Use `Link` from `@/shared/ui` (no prefetch on Save-Data / 2G), never `next/link` directly.
-- **Auth and env.** Server code imports `@/shared/auth/server`; client code `@/shared/auth/client`. The backend URL is server-only `API_URL`. `AUTH_PROVIDER` selects the auth adapter.
+- **Auth and env.** Server code imports `@/shared/auth/server`; client code `@/shared/auth/client`. The backend URL is server-only `API_URL`. `AUTH_PROVIDER` selects the auth adapter; real providers use the OIDC adapter in `src/shared/auth/oidc/` (never hand-build an authorize URL).
 - **Barrel exports.** Every slice (`entities/*`, `features/*`, `widgets/*`, `views/*`) must have an `index.ts`.
 - **Zod validation.** All `entities/*/api/` functions must parse responses through a Zod schema.
 - **State separation.** Zustand is for UI state only. Never store server-fetched data in Zustand.

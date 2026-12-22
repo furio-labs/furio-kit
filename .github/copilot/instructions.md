@@ -32,7 +32,7 @@
 - Never use raw HTML injection without DOMPurify sanitization.
 - Environment secrets and backend URLs only in server code, via `env` from `@/shared/env`. The backend URL is `API_URL`, never `NEXT_PUBLIC_API_URL`.
 - Client-safe env vars must use `NEXT_PUBLIC_` prefix.
-- Import auth from `@/shared/auth/server` (server) or `@/shared/auth/client` (client); `AUTH_PROVIDER` selects the adapter.
+- Import auth from `@/shared/auth/server` (server) or `@/shared/auth/client` (client); `AUTH_PROVIDER` selects the adapter; real providers use the OIDC adapter in `src/shared/auth/oidc/` (never hand-build an authorize URL).
 - Auth tokens in HttpOnly cookies only, never localStorage.
 
 ## Tooling
