@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Requirements
 
-- Node.js 22.22.2+, 24.15.0+ or 26+ (24 LTS recommended — see `.nvmrc`)
+- Node.js 24.15.0+ or 26+ (26 LTS recommended — see `.nvmrc`)
 - pnpm 12+
 
 ## Starter content (delete when you begin)

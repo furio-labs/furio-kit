@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node-version: [22, 24, 26]
+        node-version: [24, 26]
 
     steps:
       - name: Checkout
@@ -62,5 +62,5 @@ jobs:
       # Per-route first-load JS budget (scripts/bundle-budget.json). Bundle
       # output doesn't depend on the Node version, so one matrix leg is enough.
       - name: JS budget
-        if: matrix.node-version == 24
+        if: matrix.node-version == 26
         run: pnpm check:budget
