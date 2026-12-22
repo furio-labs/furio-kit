@@ -3,7 +3,7 @@ import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { NextRequest } from 'next/server'
 import { type AuthProvider, env } from '@/shared/env'
-import type { AuthAdapter } from './auth-adapter'
+import type { AuthAdapter, AuthRouteAction } from './auth-adapter'
 import { hasPermission, type Permission } from './permissions'
 import type { Session } from './types'
 
@@ -13,11 +13,12 @@ import type { Session } from './types'
  * The active adapter is chosen by the AUTH_PROVIDER env var (validated in
  * `@/shared/env`). Each provider is loaded lazily, so only the selected
  * adapter's code runs. Note that the bundler still *resolves* every import()
- * target below at build time: if an adapter imports an SDK you haven't
- * installed, either install it or remove that adapter's line from this map.
+ * target below at build time: if you add an adapter that imports an SDK,
+ * install the SDK first.
  */
 const ADAPTER_LOADERS: Record<AuthProvider, () => Promise<AuthAdapter>> = {
   mock: () => import('./adapters/mock').then((m) => m.mockAdapter),
+  oidc: () => import('./adapters/oidc').then((m) => m.oidcAdapter),
   auth0: () => import('./adapters/auth0').then((m) => m.auth0Adapter),
   ping: () => import('./adapters/ping').then((m) => m.pingAdapter),
 }
@@ -56,4 +57,18 @@ export async function requirePermission(permission: Permission): Promise<Session
   return session
 }
 
-export type { AuthAdapter } from './auth-adapter'
+/**
+ * Entry point for the /api/auth/* Route Handlers. The active adapter serves
+ * its own endpoints (OIDC login, callback, logout); adapters without them
+ * (mock) answer 404.
+ */
+export async function handleAuthRoute(
+  action: AuthRouteAction,
+  request: NextRequest
+): Promise<Response> {
+  const adapter = await getAuthAdapter()
+  if (!adapter.handleRoute) return new Response('Not found', { status: 404 })
+  return adapter.handleRoute(action, request)
+}
+
+export type { AuthAdapter, AuthRouteAction } from './auth-adapter'

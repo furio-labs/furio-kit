@@ -25,4 +25,13 @@ export interface AuthAdapter {
    * Same as getSession — kept as a named alias for clarity in middleware.
    */
   validateRequest(request: NextRequest): Promise<Session | null>
+
+  /**
+   * Handles the adapter's own HTTP endpoints under /api/auth/* (login,
+   * callback, logout). Redirect-based providers (OIDC) implement it; adapters
+   * without such endpoints (mock) leave it out and those routes return 404.
+   */
+  handleRoute?(action: AuthRouteAction, request: NextRequest): Promise<Response>
 }
+
+export type AuthRouteAction = 'login' | 'callback' | 'logout'

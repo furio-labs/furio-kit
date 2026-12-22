@@ -18,7 +18,7 @@ function isBlockedInProduction(): boolean {
     productionErrorLogged = true
     logger.error('auth.mock.production', {
       detail: 'Mock auth adapter is active in production; every request is unauthenticated.',
-      hint: 'Set AUTH_PROVIDER=auth0 or AUTH_PROVIDER=ping and configure that adapter (see docs/wiki/05-auth.md).',
+      hint: 'Set AUTH_PROVIDER to oidc, auth0 or ping and its OIDC_* variables (see docs/wiki/05-auth.md).',
     })
   }
   return true

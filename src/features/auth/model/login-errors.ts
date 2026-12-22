@@ -6,6 +6,8 @@ export const LOGIN_ERRORS = {
   password_too_short: 'Password must be at least 8 characters',
   invalid_input: 'Please check your email and password',
   not_configured: 'Authentication not configured. Connect an auth adapter.',
+  too_many_attempts: 'Too many sign-in attempts. Please wait 15 minutes and try again.',
+  sso_failed: 'Single sign-on failed. Please try again.',
 } as const
 
 export type LoginErrorCode = keyof typeof LOGIN_ERRORS
@@ -21,13 +23,5 @@ export function getLoginErrorMessage(code: unknown): string | undefined {
   return isLoginErrorCode(code) ? LOGIN_ERRORS[code] : FALLBACK_MESSAGE
 }
 
-/**
- * Accepts only same-origin relative paths ("/reports?tab=1"). Rejects absolute
- * URLs, protocol-relative ("//host") and backslash tricks ("/\host") to
- * prevent open redirects after login.
- */
-export function safeReturnTo(value: unknown): string | undefined {
-  if (typeof value !== 'string') return undefined
-  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return undefined
-  return value
-}
+// Same-origin path check, shared with the OIDC adapter's returnTo handling.
+export { safeReturnTo } from '@/shared/auth'

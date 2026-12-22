@@ -7,8 +7,9 @@
  *                              requirePermission. Guarded by `server-only`.
  *   - `@/shared/auth/client` — usePermission hook. Guarded by `client-only`.
  */
-export type { AuthAdapter } from './auth-adapter'
+export type { AuthAdapter, AuthRouteAction } from './auth-adapter'
 export type { Permission } from './permissions'
 export { hasPermission } from './permissions'
+export { safeReturnTo } from './return-to'
 export type { AuthUser, Session } from './types'
 export { AuthUserSchema, SessionSchema } from './types'
