@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.4.0](https://github.com/furio-labs/furio-kit/compare/furio-kit-v0.3.1...furio-kit-v0.4.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* Node 22 is no longer supported. The main-protection ruleset must require the (Node 24) and (Node 26) checks instead of (Node 22) and (Node 24).
+* **auth:** AUTH0_DOMAIN/AUTH0_CLIENT_* and PING_* are replaced by OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET and OIDC_ROLE_CLAIM. openid-client and jose (MIT, server-only, no client JS) are now dependencies.
+
+### Features
+
+* **auth:** rate-limit login attempts per account and per client ([444fdde](https://github.com/furio-labs/furio-kit/commit/444fddeac0a200d38d6a4544663bc276c9b0f03d))
+* **auth:** replace hand-built Auth0/Ping login URLs with a real OIDC flow ([59f3998](https://github.com/furio-labs/furio-kit/commit/59f39983fac42e19ba175795efb72a3d54efee5d))
+
+
+### Bug Fixes
+
+* **proxy:** validate x-request-id and forward it to server code ([942171e](https://github.com/furio-labs/furio-kit/commit/942171ec0f9a07ccd88b6f92b421e734f3a05238))
+* **security:** close CSP gaps and add deploymentId ([5e09ac9](https://github.com/furio-labs/furio-kit/commit/5e09ac9e4abdca685c753aa1d8214335b0e3071b))
+
+
+### Build System
+
+* **deps:** upgrade all dependencies and clear audit advisories ([d98b7d2](https://github.com/furio-labs/furio-kit/commit/d98b7d2aa910988aaf5efa4785072c4b6e2c06f6))
+* **deps:** upgrade all dependencies, clear audit advisories, fix Biome config ([cb3c6da](https://github.com/furio-labs/furio-kit/commit/cb3c6da380e6626a71ca5f8866d815161dcac654))
+* drop Node 22, recommend Node 26 LTS ([1e6ccff](https://github.com/furio-labs/furio-kit/commit/1e6ccff4c868da01504c70027a9b0af2e7b58fbd))
+* raise engines.node to jsdom 31's floor ([f69e955](https://github.com/furio-labs/furio-kit/commit/f69e955b51eef65e7717ea279b003ce089223056))
+
+
+### Documentation
+
+* add a production checklist for starting a new project ([139c2d1](https://github.com/furio-labs/furio-kit/commit/139c2d1b80b0dad303d4b3aa8d33fc79ea7f2e3b))
+* **adr:** record what each ADR's implementation actually is ([319630e](https://github.com/furio-labs/furio-kit/commit/319630e028cbabf7206952345a2fa7e482bd640c))
+* **auth:** document the OIDC flow, its env vars and login rate limiting ([99cfa01](https://github.com/furio-labs/furio-kit/commit/99cfa0129ab7da5973055b6e2cee1599556cdf8e))
+* correct Dependabot auto-merge drift and silence types orphan warning ([24d0a52](https://github.com/furio-labs/furio-kit/commit/24d0a52d904814b6ead579be22d73bdf94b40092))
+* update framework floor to Next.js 16.5 measurements ([f87f558](https://github.com/furio-labs/furio-kit/commit/f87f558f7613e52ec6c4424e19aba2ba7f8a8c3e))
+
 ## [0.3.1](https://github.com/furio-labs/furio-kit/compare/furio-kit-v0.3.0...furio-kit-v0.3.1) (2026-10-27)
 
 
