@@ -1,6 +1,6 @@
 # 05 — Authentication
 
-**Quick start:** For local development nothing needs configuring: `AUTH_PROVIDER` defaults to `mock`. The mock adapter returns no session unless `MOCK_AUTH_USER` is set, so add `MOCK_AUTH_USER=1` to `.env.local` to develop against protected routes. To go to production, set `AUTH_PROVIDER=auth0` or `AUTH_PROVIDER=ping`, install that provider's SDK, finish the adapter stub, add the required env vars, and deploy. Selecting a provider is configuration, not a code change.
+**Quick start:** For local development nothing needs configuring: `AUTH_PROVIDER` defaults to `mock`. The mock adapter returns no session unless `MOCK_AUTH_USER` is set, so add `MOCK_AUTH_USER=1` to `.env.local` to develop against protected routes. To go to production, register the app with your identity provider, set `AUTH_PROVIDER` to `oidc`, `auth0` or `ping`, set the `OIDC_*` variables plus `AUTH_SECRET` and `APP_BASE_URL`, and deploy. Selecting a provider is configuration, not a code change: all three run the same OpenID Connect flow (see [§4](#4-the-openid-connect-flow)).
 
 ---
 
@@ -15,19 +15,22 @@ export interface AuthAdapter {
   validateRequest(request: NextRequest): Promise<Session | null>
   getLoginUrl(returnTo?: string): string
   getLogoutUrl(returnTo?: string): string
+  handleRoute?(action: 'login' | 'callback' | 'logout', request: NextRequest): Promise<Response>
 }
 ```
 
 - `validateRequest` / `getSession` — read the session from the incoming request (HttpOnly cookies), validate it through `SessionSchema` (Zod), and return the `Session` or `null`.
-- `getLoginUrl` / `getLogoutUrl` — provider-specific URLs, with the post-login/logout target as `returnTo`.
+- `getLoginUrl` / `getLogoutUrl` — where to send the browser, with the post-login/logout target as `returnTo`. The OIDC adapter returns same-origin routes (`/api/auth/login?returnTo=…`), never a hand-built IdP URL.
+- `handleRoute` — serves the adapter's own endpoints under `/api/auth/{login,callback,logout}`. The Route Handlers in `app/api/auth/` delegate to it through `handleAuthRoute()`; adapters without endpoints (mock) answer 404.
 
-Three adapters ship out of the box:
+Four providers ship out of the box. The last three are presets of one OpenID Connect adapter (`src/shared/auth/oidc/`) and differ only in the default role claim:
 
-| `AUTH_PROVIDER` | File | Use case |
-|---|---|---|
-| `mock` (default) | `src/shared/auth/adapters/mock.ts` | Local development; mock admin session when `MOCK_AUTH_USER` is set; never authenticates in production |
-| `auth0` | `src/shared/auth/adapters/auth0.ts` | Auth0 tenant integration (stub; finish it before use) |
-| `ping` | `src/shared/auth/adapters/ping.ts` | PingFederate / PingOne (stub; finish it before use) |
+| `AUTH_PROVIDER` | File | Use case | Default role claim |
+|---|---|---|---|
+| `mock` (default) | `adapters/mock.ts` | Local development; mock admin session when `MOCK_AUTH_USER` is set; never authenticates in production | — |
+| `oidc` | `adapters/oidc.ts` | Any OpenID Connect issuer: Entra ID, Okta, Keycloak, Google Workspace | `role` |
+| `auth0` | `adapters/auth0.ts` | Auth0 | `https://my-app/role` (add it with a post-login Action) |
+| `ping` | `adapters/ping.ts` | PingOne / PingFederate | `app_role` |
 
 All session data is stored in `HttpOnly; Secure; SameSite=Strict` cookies set server-side. Tokens never touch `localStorage` or the client bundle.
 
@@ -37,9 +40,9 @@ All session data is stored in `HttpOnly; Secure; SameSite=Strict` cookies set se
 
 | Import | Contents | Usable from |
 |---|---|---|
-| `@/shared/auth/server` | `getAuthAdapter()`, `getServerSession()`, `requirePermission()` | `proxy.ts`, Server Components, Server Actions, Route Handlers. Starts with `import 'server-only'`, so importing it from a Client Component fails the build |
+| `@/shared/auth/server` | `getAuthAdapter()`, `getServerSession()`, `requirePermission()`, `handleAuthRoute()` | `proxy.ts`, Server Components, Server Actions, Route Handlers. Starts with `import 'server-only'`, so importing it from a Client Component fails the build |
 | `@/shared/auth/client` | `usePermission()` | Client Components. Starts with `import 'client-only'` |
-| `@/shared/auth` | Types (`Session`, `AuthUser`, `Permission`, `AuthAdapter`), `hasPermission()`, `SessionSchema`, `AuthUserSchema` | Anywhere; pure code only |
+| `@/shared/auth` | Types (`Session`, `AuthUser`, `Permission`, `AuthAdapter`), `hasPermission()`, `safeReturnTo()`, `SessionSchema`, `AuthUserSchema` | Anywhere; pure code only |
 
 Never import an adapter file directly; go through `@/shared/auth/server`.
 
@@ -53,7 +56,7 @@ On every request, `proxy.ts`:
 
 1. Checks if the path is in `PUBLIC_PATHS` (the allowlist). If so, lets the request through immediately.
 2. Loads the active adapter with `await getAuthAdapter()` and calls `validateRequest(request)` for all other paths.
-3. If the user is authenticated, attaches a `x-request-id` header and allows the request to continue.
+3. If the user is authenticated, lets the request continue. Every response, public or not, carries an `x-request-id`: an incoming one is kept only if it is 1–64 characters of `[A-Za-z0-9-]`, otherwise a fresh UUID replaces it. The id is forwarded as a request header too, so Server Components and Route Handlers read it with `(await headers()).get('x-request-id')`.
 4. If the session is missing or invalid, redirects the browser to `getLoginUrl(pathname)`, which carries the original path as a `returnTo` query parameter.
 
 ```ts
@@ -97,14 +100,21 @@ const PUBLIC_PATHS = [
 `src/shared/env.ts` (server-only) validates environment variables at server startup using Zod:
 
 ```ts
-// src/shared/env.ts
-const EnvSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']),
-  AUTH_PROVIDER: z.enum(['auth0', 'ping', 'mock']).default('mock'),
-  API_URL: z.url().optional(),
-})
-
-export const env = EnvSchema.parse({ ... })
+// src/shared/env.ts (excerpt)
+const EnvSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']),
+    AUTH_PROVIDER: z.enum(['mock', 'oidc', 'auth0', 'ping']).default('mock'),
+    API_URL: z.url().optional(),
+    AUTH_SECRET: z.string().min(32).optional(),
+    APP_BASE_URL: z.url().optional(),
+    OIDC_ISSUER: z.url().optional(),
+    // OIDC_CLIENT_ID, OIDC_CLIENT_SECRET, OIDC_ROLE_CLAIM …
+  })
+  .superRefine((e, ctx) => {
+    // oidc / auth0 / ping: AUTH_SECRET, APP_BASE_URL, OIDC_ISSUER, OIDC_CLIENT_ID
+    // and OIDC_CLIENT_SECRET are required; APP_BASE_URL must be https in production.
+  })
 ```
 
 This is triggered by `instrumentation.ts` (a Next.js startup hook):
@@ -116,7 +126,7 @@ export async function register() {
 }
 ```
 
-An unknown `AUTH_PROVIDER` or a malformed `API_URL` throws a Zod error from the instrumentation hook at startup; the server logs it and answers every request with HTTP 500 until the value is fixed. To add a new variable, add it to `EnvSchema` and read it from `env` in server code.
+An unknown `AUTH_PROVIDER`, a malformed `API_URL`, or an OIDC provider without its variables throws a Zod error from the instrumentation hook at startup; the server logs it and answers every request with HTTP 500 until the value is fixed. To add a new variable, add it to `EnvSchema` and read it from `env` in server code.
 
 ### Mock adapter in production: fail closed
 
@@ -132,27 +142,31 @@ This keeps a misconfigured deploy unauthenticated rather than open, without turn
 
 ---
 
-## 4. Switching Providers
+## 4. The OpenID Connect Flow
 
-Set `AUTH_PROVIDER` in the environment. `getAuthAdapter()` in `src/shared/auth/server.ts` maps the value to a lazily imported adapter:
+`oidc`, `auth0` and `ping` use the Authorization Code flow with PKCE, built on [`openid-client`](https://github.com/panva/openid-client) (MIT). openid-client validates the IdP response: issuer, audience, signature, `state`, `nonce` and the PKCE verifier. Nothing in this repository parses or checks tokens by hand.
 
-```ts
-// src/shared/auth/server.ts (excerpt)
-const ADAPTER_LOADERS: Record<AuthProvider, () => Promise<AuthAdapter>> = {
-  mock: () => import('./adapters/mock').then((m) => m.mockAdapter),
-  auth0: () => import('./adapters/auth0').then((m) => m.auth0Adapter),
-  ping: () => import('./adapters/ping').then((m) => m.pingAdapter),
-}
-```
+1. **`GET /api/auth/login?returnTo=/reports`** — generates a PKCE verifier, `state` and `nonce`, seals them with `returnTo` into the `__Host-oidc-tx` cookie, and redirects to the IdP's authorization endpoint (discovered from `OIDC_ISSUER/.well-known/openid-configuration`).
+2. **`GET /api/auth/callback`** — opens the transaction cookie and exchanges the code, rejecting any mismatch. It maps the ID token claims to a `Session`, sets the `__Host-session` cookie and returns a small same-origin page that continues to `returnTo`. On any failure it redirects to `/login?error=sso_failed` and logs `auth.oidc.callback_failed`, without token contents.
+3. **`GET /api/auth/logout?returnTo=/`** — clears the session and redirects to the IdP's `end_session_endpoint` when it publishes one, otherwise back to `returnTo`.
 
-Only the selected adapter's code runs. The build, however, **resolves every `import()` target in this map**, whichever provider is selected (verified with Turbopack: an uninstalled package imported by `auth0.ts` fails `pnpm build` even with `AUTH_PROVIDER=mock`). The shipped Auth0 and Ping adapters are stubs with no SDK imports, so a fresh clone builds without them. When you enable one:
+Design points:
 
-| Provider | Install | Then |
-|---|---|---|
-| Auth0 | `pnpm add @auth0/nextjs-auth0` | Replace the stub in `adapters/auth0.ts` with the SDK session call |
-| Ping | `pnpm add jose` | Replace `validateJwt` in `adapters/ping.ts` with `jwtVerify` + `createRemoteJWKSet` |
+| Point | Why |
+|---|---|
+| Cookies are sealed (JWE `dir` + `A256GCM`, key = SHA-256 of `AUTH_SECRET`) | The session can't be read or forged client-side; each cookie's purpose is bound in the token, so a transaction cookie can't be replayed as a session |
+| `__Host-` prefix (on https) | The cookie must be Secure, `Path=/`, with no `Domain`, so a sibling subdomain can't set or overwrite it |
+| Transaction cookie `SameSite=Lax` | The IdP's redirect back is cross-site; a Strict cookie would not be sent and every login would fail. It holds one-time values, not a credential |
+| Session cookie `SameSite=Strict`, continued by a same-origin page | A 302 chain that started at the IdP is cross-site, so the browser would withhold a new Strict cookie on the next hop and loop back to login |
+| Callback URL built from `APP_BASE_URL` | Behind a proxy the request URL carries the internal host, which would not match the registered `redirect_uri` |
+| `returnTo` checked on login, callback and logout | Same-origin relative paths only (`safeReturnTo`): no open redirect |
+| Unknown or missing role claim → `viewer` | Least privilege; a misconfigured claim never grants more |
+| Login and logout are GET navigations | The CSP's `form-action 'self'` also applies to redirects after a form POST in Chromium, which would block the hop to the IdP |
+| Session lifetime 8 hours, no refresh tokens | The app session is independent of IdP token lifetimes; users sign in again after 8 hours (SSO usually makes that silent) |
 
-Install the package **before** adding its import. Once you settle on a provider, delete the adapters you don't use and their lines in `ADAPTER_LOADERS`.
+**Registering the app with the IdP:** a confidential client (client secret, `client_secret_post`), Authorization Code grant, PKCE allowed, redirect URI `<APP_BASE_URL>/api/auth/callback`, post-logout redirect URI `<APP_BASE_URL>/`, scopes `openid profile email`, and a claim carrying the role (`admin`, `member` or `viewer`).
+
+The adapters run only on the server. `openid-client` and `jose` add no client JavaScript.
 
 ---
 
@@ -167,59 +181,27 @@ AUTH_PROVIDER=mock      # default; may be omitted
 MOCK_AUTH_USER=1        # development only: mock admin session
 ```
 
-### Auth0
+### OIDC providers (`oidc`, `auth0`, `ping`)
 
 ```bash
-AUTH_PROVIDER=auth0
-APP_BASE_URL=https://app.example.com   # used for the OIDC callback URL
-AUTH0_DOMAIN=your-tenant.auth0.com
-AUTH0_CLIENT_ID=your_client_id
-AUTH0_CLIENT_SECRET=your_client_secret
-AUTH_SECRET=...
+AUTH_PROVIDER=oidc                         # or auth0 / ping
+APP_BASE_URL=https://app.example.com       # public origin; https in production
+AUTH_SECRET=...                            # openssl rand -base64 32 (>= 32 chars)
+OIDC_ISSUER=https://login.example.com/     # Auth0: https://<tenant>.auth0.com/  PingOne: https://auth.pingone.com/<env-id>/as
+OIDC_CLIENT_ID=your_client_id
+OIDC_CLIENT_SECRET=your_client_secret
+# OIDC_ROLE_CLAIM=groups                   # optional: overrides the provider's default role claim
 ```
 
-### PingFederate
-
-```bash
-AUTH_PROVIDER=ping
-APP_BASE_URL=https://app.example.com   # used for the OIDC callback URL
-PING_ISSUER=https://your-ping-host/as
-PING_CLIENT_ID=your_client_id
-PING_CLIENT_SECRET=your_client_secret
-```
-
-Keep `.env.example` up to date when adding new variables so other developers know what is required.
+Rotating `AUTH_SECRET` signs everyone out (existing cookies no longer decrypt). Keep `.env.example` up to date when adding new variables.
 
 ---
 
 ## 6. Adding a New Provider
 
-**Step 1.** Create `src/shared/auth/adapters/your-provider.ts` and implement `AuthAdapter`, parsing the session through `SessionSchema`:
+**If your provider speaks OpenID Connect** (almost every enterprise IdP does), don't write an adapter: use `AUTH_PROVIDER=oidc`, or add a preset next to `adapters/auth0.ts` that only sets the default role claim.
 
-```ts
-// src/shared/auth/adapters/your-provider.ts
-import type { NextRequest } from 'next/server'
-import type { AuthAdapter } from '../auth-adapter'
-import { SessionSchema } from '../types'
-
-export const yourProviderAdapter: AuthAdapter = {
-  async getSession(request: NextRequest) {
-    const token = request.cookies.get('your_session')?.value
-    if (!token) return null
-    // Verify the token with your provider's SDK or JWKS endpoint, then:
-    return SessionSchema.parse({ user: { /* ... */ }, expiresAt: /* ... */ 0 })
-  },
-  async validateRequest(request) {
-    return this.getSession(request)
-  },
-  getLoginUrl(returnTo = '/') {
-    return `${process.env.YOUR_PROVIDER_ISSUER}/authorize?state=${encodeURIComponent(returnTo)}`
-  },
-  getLogoutUrl(returnTo = '/') {
-    return `${process.env.YOUR_PROVIDER_ISSUER}/logout?returnTo=${encodeURIComponent(returnTo)}`
-  },
-}
-```
+**For a non-OIDC provider**, implement `AuthAdapter` in `src/shared/auth/adapters/your-provider.ts`. Use the provider's official SDK or a standards library for the redirect flow. Never assemble an authorize URL by hand: a login without a random `state` bound to the browser, a `nonce` and PKCE accepts forged callbacks. Serve the provider's endpoints through `handleRoute`, and parse the session through `SessionSchema`.
 
 **Step 2.** Add the provider name to `AUTH_PROVIDERS` in `src/shared/env.ts`.
 
@@ -238,8 +220,11 @@ yourProvider: () => import('./adapters/your-provider').then((m) => m.yourProvide
 `LoginForm` (`src/features/auth`) is a **Server Component** rendering a plain `<form action={loginAction}>`. Next.js renders the Server Action as a native form POST, so the form submits before the framework JavaScript has loaded (or if it never does).
 
 - `loginAction(formData)` validates input with Zod. On failure it redirects (HTTP 303) back to `/login?error=<code>`; on success it should set the HttpOnly session cookie and redirect to `returnTo`.
-- Errors travel as fixed codes (`invalid_email`, `password_too_short`, `invalid_input`, `not_configured`) mapped to messages in `features/auth/model/login-errors.ts`. Unknown values render a generic message; query-string text is never echoed.
+- Errors travel as fixed codes (`invalid_email`, `password_too_short`, `invalid_input`, `not_configured`, `too_many_attempts`, `sso_failed`) mapped to messages in `features/auth/model/login-errors.ts`. Unknown values render a generic message; query-string text is never echoed.
 - `returnTo` (set by the proxy redirect) is carried in a hidden field and accepted only as a same-origin relative path, which prevents open redirects.
+- **Rate limiting:** well-formed attempts count against 5 per account (normalized email) and 30 per client IP per 15 minutes (`features/auth/model/login-rate-limit.ts`). Over either limit, the form returns `?error=too_many_attempts`. The account limit is the one that matters: the client IP comes from `x-forwarded-for`, which a client can forge unless your load balancer overwrites it. The default store is in-memory, so it counts per server instance; with several instances, implement `RateLimiter` from `@/shared/security` on a shared store such as Redis.
+
+With an OIDC provider, users sign in at the IdP and never see this form; it remains for the mock adapter and for credential-based providers you add yourself.
 
 `LoginForm` reads the error and `returnTo` from the page's `searchParams`, so the login page passes them through:
 

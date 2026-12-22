@@ -2,6 +2,7 @@
 
 **Date:** 2026-10-26
 **Status:** Accepted
+**Amended (2026-12-21):** The policy gained `object-src 'none'`, `base-uri 'self'` and `form-action 'self'`, which cost nothing. For a new project, note that `/` and `/login` already render per request (ƒ in the build output), so nonces cost less than this ADR assumed; revisit the decision per project.
 **Priority:** Medium
 **Deciders:** FurioLabs engineering team
 

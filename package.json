@@ -10,6 +10,7 @@
     "format": "biome format . --write",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "generate": "plop",
     "prepare": "git config core.hooksPath .githooks || true",
     "check:arch": "depcruise src app proxy.ts instrumentation.ts --config .dependency-cruiser.cjs",
@@ -19,7 +20,9 @@
     "@tanstack/react-query": "^5.108.9",
     "client-only": "0.0.1",
     "clsx": "^2.1.1",
+    "jose": "^6.3.1",
     "next": "^16.5.3",
+    "openid-client": "^6.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "0.0.1",
@@ -29,6 +32,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@playwright/test": "^1.66.1",
     "@swc/core": "^1.16.32",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
@@ -48,7 +52,7 @@
   },
   "packageManager": "pnpm@12.15.0",
   "engines": {
-    "node": "^22.22.2 || ^24.15.0 || >=26",
+    "node": "^24.15.0 || >=26",
     "pnpm": ">=12"
   },
   "devEngines": {

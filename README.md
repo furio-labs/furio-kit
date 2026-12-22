@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Requirements
 
-- Node.js 22.22.2+, 24.15.0+ or 26+ (24 LTS recommended — see `.nvmrc`)
+- Node.js 24.15.0+ or 26+ (26 LTS recommended — see `.nvmrc`)
 - pnpm 12+
 
 ## Starter content (delete when you begin)
@@ -65,16 +65,18 @@ The default kit is a Tailwind placeholder. Point the alias at your own kit, eith
 
 ## Auth
 
-Auth scaffolding lives in `src/shared/auth/`. `AUTH_PROVIDER` (`mock` | `auth0` | `ping`) selects the adapter. The mock adapter is for development and returns no session in production. To activate a real provider:
+Auth lives in `src/shared/auth/`. `AUTH_PROVIDER` (`mock` | `oidc` | `auth0` | `ping`) selects the adapter. The mock adapter is for development and returns no session in production. `oidc`, `auth0` and `ping` run one OpenID Connect flow (Authorization Code + PKCE, state and nonce, via `openid-client`) with an encrypted `HttpOnly; Secure; SameSite=Strict` session cookie. To activate one:
 
-1. Install its SDK (see the adapter file in `src/shared/auth/adapters/`)
-2. Set `AUTH_PROVIDER` and the provider's env vars (see `.env.example`)
+1. Register the app with your identity provider (redirect URI `<APP_BASE_URL>/api/auth/callback`)
+2. Set `AUTH_PROVIDER`, `AUTH_SECRET`, `APP_BASE_URL` and the `OIDC_*` variables (see `.env.example`)
+
+Login attempts are rate-limited per account and per client.
 
 See [docs/wiki/05-auth.md](docs/wiki/05-auth.md).
 
 ## Security
 
-Vulnerability scanning runs automatically on every push and PR via GitHub Actions (`.github/workflows/ci.yml`). Dependabot opens weekly PRs to keep dependencies current (`.github/dependabot.yml`).
+Vulnerability scanning runs automatically on every push and PR via GitHub Actions (`.github/workflows/ci.yml`). Dependabot opens weekly grouped PRs, one for patch/minor bumps and one for security fixes (`.github/dependabot.yml`), and a daily audit fails on moderate advisories.
 
 To audit locally:
 
@@ -85,6 +87,7 @@ pnpm audit --fix   # auto-fix where possible
 
 ## Documentation
 - **[Wiki](./docs/wiki/home.md)** — step-by-step guides for building on furio-kit
+- **[Starting a New Project](./docs/wiki/11-new-project.md)** — production checklist: versions, secrets, sign-in, deployment, upgrade calendar
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** — PR workflow and development setup
 - **[CLAUDE.md](./CLAUDE.md)** — full technical reference for AI assistants
 

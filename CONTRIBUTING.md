@@ -4,8 +4,10 @@
 
 furio-kit uses git worktrees so each feature branch gets its own isolated directory without switching branches.
 
-Node 24 is the recommended runtime (`.nvmrc` / `.node-version`); Node 22.22.2 is the
-supported floor (jsdom 31 needs 22.22.2+, 24.15.0+ or 26+). CI runs 22, 24, and 26.
+Node 26 (Active LTS until October 2027, supported until April 2029) is the recommended
+runtime (`.nvmrc` / `.node-version`); Node 24.15.0 is the supported floor. Node 22 is not
+supported: it reaches end of life on 2027-04-30. CI runs 24 and 26; add 27 when it ships
+in April 2027.
 
 ```bash
 # 1. Clone the repo
@@ -205,9 +207,9 @@ Add `'use client'` to an adapter only when it uses hooks, refs or browser APIs i
 
 ## Auth Adapters
 
-The `AUTH_PROVIDER` env var (`mock` | `auth0` | `ping`) selects the adapter in `src/shared/auth/server.ts`. To switch providers, install the provider's SDK, then set `AUTH_PROVIDER` and its env vars.
+The `AUTH_PROVIDER` env var (`mock` | `oidc` | `auth0` | `ping`) selects the adapter in `src/shared/auth/server.ts`. `oidc`, `auth0` and `ping` share the OpenID Connect adapter in `src/shared/auth/oidc/`; switching between them is configuration (`OIDC_*`, `AUTH_SECRET`, `APP_BASE_URL`), not code.
 
-See the adapter files for required env vars and install instructions.
+See [docs/wiki/05-auth.md](docs/wiki/05-auth.md) for the flow and the required env vars.
 
 ---
 
@@ -249,7 +251,7 @@ If you deploy this boilerplate, configure protection on your default branch. Wha
 |---|---|
 | Require a pull request | on |
 | Required approvals | `1` for teams; `0` for a solo maintainer (see below) |
-| Require status checks | `Typecheck · Lint · Test · Build (Node 22)` and `(Node 24)` |
+| Require status checks | `Typecheck · Lint · Test · Build (Node 24)` and `(Node 26)` |
 | Require code scanning | CodeQL — errors / high-or-higher |
 | Require signed commits | on |
 | Require linear history | on |

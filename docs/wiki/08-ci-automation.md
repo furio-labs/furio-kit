@@ -10,8 +10,8 @@ Seven workflows run in `.github/workflows/`.
 
 | Workflow | File | Trigger | What it does | Blocks merge? |
 |---|---|---|---|---|
-| CI | `ci.yml` | push/PR to `main` | TypeScript typecheck (`tsc --noEmit`), Biome lint, Vitest test suite, **production build** (`pnpm build`), **per-route JS budget** (`pnpm check:budget`, Node 24 leg) | Yes |
-| Audit | `audit.yml` | push/PR to `main`, weekly Monday 08:00 UTC | `pnpm audit --audit-level=high` | Yes |
+| CI | `ci.yml` | push/PR to `main` | TypeScript typecheck (`tsc --noEmit`), Biome lint, Vitest test suite, **production build** (`pnpm build`), **per-route JS budget** (`pnpm check:budget`, Node 26 leg) | Yes |
+| Audit | `audit.yml` | push/PR to `main`, daily 08:00 UTC | `pnpm audit`: `--audit-level=high` on push/PR, `moderate` on the daily run | Yes |
 | CodeQL | `codeql.yml` | push/PR to `main`, weekly Monday 08:00 UTC | GitHub CodeQL security analysis (JavaScript/TypeScript) | Yes |
 | Architecture Guard | `architecture-guard.yml` | PR to `main` | Import-graph rules via dependency-cruiser (`pnpm check:arch`): FSD layers, slice isolation, public APIs, UI kit and server-only boundaries, cycles; barrel exports | Yes |
 | Dependabot Triage | `dependabot-auto.yml` | Any Dependabot PR | Labels major bumps `needs-review`; merges nothing | No |
@@ -113,7 +113,7 @@ Each violation names the rule, the importing file and the resolved target, follo
 
 ## JS budget
 
-`ci.yml` runs `pnpm check:budget` after the build, on the Node 24 leg only, because the bundle doesn't depend on the Node version. Next 16 no longer prints route sizes in the build output, so without this step nothing catches client JS growth.
+`ci.yml` runs `pnpm check:budget` after the build, on the Node 26 leg only, because the bundle doesn't depend on the Node version. Next 16 no longer prints route sizes in the build output, so without this step nothing catches client JS growth.
 
 For every app route, `scripts/check-bundle-budget.mjs` computes the JS a modern browser downloads on first load. It reads the build manifests in `.next/`, which also covers dynamic and auth-gated routes that have no prerendered HTML:
 
@@ -157,9 +157,11 @@ Per-route overrides go in `routes`, keyed by URL path, each with a `reason`. To 
 | Patch / Minor | No action. Merge by hand once CI is green |
 | Major | Adds `needs-review` label and posts a comment noting the version range and asking for manual review |
 
-Auto-merge is off. The `main-protection` ruleset requires one approving review plus the Node 22 and Node 24 CI checks, and the repository has `allow_auto_merge` disabled. Restoring auto-merge needs `allow_auto_merge` enabled, a decision on who or what supplies the required review for Dependabot PRs, and the merge steps added back to the workflow.
+Auto-merge is off. The `main-protection` ruleset requires one approving review plus the Node 24 and Node 26 CI checks, and the repository has `allow_auto_merge` disabled. Restoring auto-merge needs `allow_auto_merge` enabled, a decision on who or what supplies the required review for Dependabot PRs, and the merge steps added back to the workflow.
 
 Dependabot PRs carry the `dependencies` label, which `stale.yml` exempts, so unmerged bumps are never auto-closed.
+
+`.github/dependabot.yml` groups npm updates so they don't pile up: one PR for every patch and minor version bump (`npm-minor-and-patch`), one for security fixes (`npm-security`), and one PR per major. Next.js ships a security release about every month, so merge the security group within days; the daily audit run fails on moderate advisories to make an unmerged fix visible.
 
 ### Manually reviewing a major bump
 

@@ -289,7 +289,7 @@ The slice provider follows the same `useRef` SSR-safe pattern as `StoreProvider`
 - Environment secrets and backend URLs are server-only: read them through `env` from `@/shared/env` (Zod-validated at startup via `instrumentation.ts`). The backend base URL is `API_URL`, never `NEXT_PUBLIC_API_URL`
 - Client-safe env vars must be prefixed `NEXT_PUBLIC_` — they are inlined into browser bundles
 - Auth is split by runtime: adapters, `getServerSession()` and `requirePermission()` come only from `@/shared/auth/server` (`server-only`); `usePermission()` from `@/shared/auth/client` (`client-only`); `@/shared/auth` exports types and pure helpers only
-- `AUTH_PROVIDER` (`mock` | `auth0` | `ping`) selects the auth adapter. The mock adapter fails closed under `NODE_ENV=production` (no session, logged error) — it never authenticates in production
+- `AUTH_PROVIDER` (`mock` | `oidc` | `auth0` | `ping`) selects the auth adapter. `oidc`/`auth0`/`ping` share one OpenID Connect adapter (`src/shared/auth/oidc/`, `openid-client`: PKCE, state, nonce); never hand-build an authorize URL. The mock adapter fails closed under `NODE_ENV=production` (no session, logged error) — it never authenticates in production
 - Data functions in `entities/*/api/` serve mock data only outside production; in production a missing `API_URL` throws at request time. Call them from request-time code (`await connection()`) so nothing is prerendered with mock data
 - Forms that must work before JS loads: Server Component `<form action={serverAction}>`, errors via redirect with a fixed `?error=<code>` (never echo query text); post-login `returnTo` accepts same-origin relative paths only
 - Validate all external input at system boundaries with Zod (API routes, Server Actions, form data)
@@ -331,8 +331,8 @@ useEffect(() => { setMounted(true) }, [])
 
 | Workflow | Purpose |
 |---|---|
-| `ci.yml` | Typecheck, lint, test, production build, per-route first-load JS budget (`scripts/bundle-budget.json`, Node 24 leg) |
-| `audit.yml` | Weekly vulnerability scan (`pnpm audit --audit-level=high`) |
+| `ci.yml` | Typecheck, lint, test, production build, per-route first-load JS budget (`scripts/bundle-budget.json`, Node 26 leg) |
+| `audit.yml` | Vulnerability scan: `--audit-level=high` on PRs/pushes, `moderate` on the daily schedule |
 | `codeql.yml` | CodeQL security analysis |
 | `architecture-guard.yml` | Import-graph rules via dependency-cruiser (`pnpm check:arch`): FSD layer direction, cross-slice and deep imports, `@org/ui-kit` / `#ui-kit` boundaries, server-only auth, cycles; plus barrel exports (`scripts/check-barrels.mjs`) |
 | `dependabot-auto.yml` | Labels major Dependabot bumps `needs-review`; merges nothing (patch/minor PRs are merged by hand) |

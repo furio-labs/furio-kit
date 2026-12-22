@@ -1,7 +1,7 @@
 # ADR-007: CI Completeness — Production Build Step and Dependabot Guards
 
 **Date:** 2026-05-22
-**Status:** Proposed
+**Status:** Done
 **Priority:** High
 **Deciders:** FurioLabs engineering team
 

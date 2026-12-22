@@ -1,7 +1,8 @@
 # ADR-006: Observability Foundation — Request IDs, Structured Logging, Error Tracking
 
 **Date:** 2026-05-22
-**Status:** Proposed
+**Status:** Done
+**Amended (2026-12-21):** Since 2026-12 `proxy.ts` validates an incoming `x-request-id` (1–64 chars of `[A-Za-z0-9-]`, otherwise a fresh UUID) and forwards it as a request header, so server code can read it.
 **Priority:** Medium
 **Deciders:** FurioLabs engineering team
 

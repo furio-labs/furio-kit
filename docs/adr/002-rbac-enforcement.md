@@ -1,7 +1,8 @@
 # ADR-002: RBAC Enforcement Pattern
 
 **Date:** 2026-05-22
-**Status:** Proposed
+**Status:** Done
+**Amended (2026-12-21):** The server guard is `requirePermission()` in `src/shared/auth/server.ts`, called per page or Server Action; `proxy.ts` checks authentication only, not roles.
 **Priority:** High
 **Deciders:** FurioLabs engineering team
 

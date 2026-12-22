@@ -2,6 +2,7 @@
 
 **Date:** 2026-05-22
 **Status:** Proposed
+**Amended (2026-12-21):** Not implemented: `next-intl` is not installed and routes are not under `app/[locale]/`.
 **Priority:** Low
 **Deciders:** FurioLabs engineering team
 

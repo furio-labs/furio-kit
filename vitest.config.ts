@@ -9,7 +9,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
     // Git worktrees are full checkouts; don't run their copies of the tests.
-    exclude: [...configDefaults.exclude, '.worktrees/**', '.claude/worktrees/**'],
+    // e2e/ holds Playwright specs (pnpm test:e2e), not Vitest tests.
+    exclude: [...configDefaults.exclude, '.worktrees/**', '.claude/worktrees/**', 'e2e/**'],
   },
   resolve: {
     alias: {

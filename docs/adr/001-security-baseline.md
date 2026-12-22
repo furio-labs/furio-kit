@@ -1,7 +1,8 @@
 # ADR-001: Security Baseline — Middleware, Security Headers, Env Validation, Mock Auth Guard
 
 **Date:** 2026-05-22
-**Status:** Proposed
+**Status:** Done
+**Amended (2026-12-21):** Implemented as `proxy.ts` (the Next.js 16 name for middleware). The mock adapter fails closed in production (no session, one logged error) instead of throwing, so `/login` still renders. Since 2026-12 the auth adapters use a real OIDC flow (Authorization Code + PKCE, state, nonce).
 **Priority:** Critical
 **Deciders:** FurioLabs engineering team
 
