@@ -4,8 +4,8 @@
 
 furio-kit uses git worktrees so each feature branch gets its own isolated directory without switching branches.
 
-Node 24 is the recommended runtime (`.nvmrc` / `.node-version`); Node 22 is the
-supported floor. CI runs 22, 24, and 26.
+Node 24 is the recommended runtime (`.nvmrc` / `.node-version`); Node 22.22.2 is the
+supported floor (jsdom 31 needs 22.22.2+, 24.15.0+ or 26+). CI runs 22, 24, and 26.
 
 ```bash
 # 1. Clone the repo
