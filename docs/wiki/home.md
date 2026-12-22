@@ -6,6 +6,7 @@ furio-kit is an enterprise React boilerplate by FurioLabs. It gives teams a prod
 
 | Technology | Version | Role |
 |---|---|---|
+| Node.js | 26 LTS (24.15+) | Runtime |
 | Next.js | 16+ | App Router, Turbopack dev server, Server Actions |
 | React | 19+ | React Compiler, Server Components by default |
 | TypeScript | 7+ | Strict mode |
@@ -34,6 +35,7 @@ furio-kit is an enterprise React boilerplate by FurioLabs. It gives teams a prod
 | 8 | [CI & Automation](./08-ci-automation.md) | GitHub Actions workflows, architecture guard, Dependabot, Claude Code hooks |
 | 9 | [Extending the Template](./09-extending.md) | Adding generators, workflows, hooks, upgrading majors, upstream sync |
 | 10 | [Performance](./10-performance.md) | JS floor, route groups, bundle budget, prefetch, forms before JS, caching, service workers, browser targets |
+| 11 | [Starting a New Project](./11-new-project.md) | Production checklist: versions and support dates, secrets, OIDC sign-in, repo protection, container deployment, upgrade calendar |
 
 ## Where to Find What
 
@@ -49,6 +51,7 @@ furio-kit is an enterprise React boilerplate by FurioLabs. It gives teams a prod
 | How does the CI pipeline work? What does the architecture guard check? | [CI & Automation](./08-ci-automation.md) |
 | How do I add a Plop generator or new GitHub Actions workflow? | [Extending the Template](./09-extending.md) |
 | Why is every page ~134 KB and how do I keep my routes small? | [Performance](./10-performance.md) |
+| How do I take a new project to production? | [Starting a New Project](./11-new-project.md) |
 | What are the full technical rules for AI assistants (Claude Code)? | [`CLAUDE.md`](../../CLAUDE.md) |
 | How do all AI assistants behave in this repo? | [`AGENTS.md`](../../AGENTS.md) |
 | How do I contribute a PR, use worktrees, or run the generators? | [`CONTRIBUTING.md`](../../CONTRIBUTING.md) |

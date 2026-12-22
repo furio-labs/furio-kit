@@ -274,4 +274,4 @@ both.
 
 ---
 
-**Previous:** [09 — Extending the Template](./09-extending.md)
+**Previous:** [09 — Extending the Template](./09-extending.md) · **Next:** [11 — Starting a New Project](./11-new-project.md)

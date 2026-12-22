@@ -87,6 +87,7 @@ pnpm audit --fix   # auto-fix where possible
 
 ## Documentation
 - **[Wiki](./docs/wiki/home.md)** — step-by-step guides for building on furio-kit
+- **[Starting a New Project](./docs/wiki/11-new-project.md)** — production checklist: versions, secrets, sign-in, deployment, upgrade calendar
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** — PR workflow and development setup
 - **[CLAUDE.md](./CLAUDE.md)** — full technical reference for AI assistants
 
