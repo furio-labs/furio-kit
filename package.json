@@ -28,10 +28,10 @@
     "server-only": "0.0.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.11",
+    "@biomejs/biome": "^2.6.12",
     "@playwright/test": "^1.66.1",
     "@swc/core": "^1.16.32",
     "@tailwindcss/postcss": "^4.3.5",
@@ -40,14 +40,14 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "babel-plugin-react-compiler": "^1.0.0",
     "dependency-cruiser": "^18.9.1",
     "jsdom": "^31.3.0",
     "plop": "^4.0.5",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.15.0",
